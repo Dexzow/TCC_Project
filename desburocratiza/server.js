@@ -163,6 +163,9 @@ function requireAuth(req, res, next) {
 // PROTEÇÃO CSRF
 // --------------------------------------------------
 
+// Substitua a função csrfCheck inteira do server.js por esta.
+// (Começa em "function csrfCheck" e termina no "}" logo antes de app.use("/api", csrfCheck);)
+
 function csrfCheck(req, res, next) {
   if (["GET", "HEAD", "OPTIONS"].includes(req.method)) {
     return next();
@@ -171,19 +174,33 @@ function csrfCheck(req, res, next) {
   const origin = req.get("origin");
 
   if (origin) {
-    let originUrl;
-    let appUrl;
+    let allowed = false;
 
     try {
-      originUrl = new URL(origin);
-      appUrl = new URL(getAppUrl());
+      const originUrl = new URL(origin);
+
+      // 1) A origem é o mesmo site que recebeu o pedido.
+      //    Funciona no Railway sem depender do APP_URL.
+      const hosts = [req.get("host"), req.get("x-forwarded-host")].filter(Boolean);
+      allowed = hosts.includes(originUrl.host);
+
+      // 2) Ou é exatamente o APP_URL configurado.
+      if (!allowed) {
+        allowed = originUrl.origin === new URL(getAppUrl()).origin;
+      }
     } catch {
-      return res.status(403).json({
-        error: "Origem não permitida."
-      });
+      allowed = false;
     }
 
-    if (originUrl.origin !== appUrl.origin) {
+    if (!allowed) {
+      // Este log aparece nos Deploy Logs do Railway e mostra o motivo do bloqueio.
+      console.error("CSRF bloqueado:", {
+        origin,
+        host: req.get("host"),
+        forwardedHost: req.get("x-forwarded-host"),
+        appUrl: process.env.APP_URL
+      });
+
       return res.status(403).json({
         error: "Origem não permitida."
       });
@@ -192,10 +209,7 @@ function csrfCheck(req, res, next) {
 
   const token = req.get("x-csrf-token");
 
-  if (
-    !req.session.csrfToken ||
-    token !== req.session.csrfToken
-  ) {
+  if (!req.session.csrfToken || token !== req.session.csrfToken) {
     return res.status(403).json({
       error: "Sessão expirada. Atualize a página."
     });
