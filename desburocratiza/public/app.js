@@ -1,4 +1,3 @@
-
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 
@@ -54,11 +53,6 @@ async function init() {
 
   updateAccountUI();
 
-  const params = new URLSearchParams(location.search);
-
-  if (location.pathname === "/verificar" && params.get("token")) {
-    verifyEmail(params.get("token"));
-  }
 }
 
 function updateAccountUI() {
@@ -139,8 +133,6 @@ function authModal(mode = "login") {
       <label>Senha</label>
       <input name="password" type="password" required minlength="10" maxlength="128" placeholder="Pelo menos 10 caracteres">
 
-      ${signup ? '<small class="form-hint">Sua conta só será liberada depois da confirmação do e-mail.</small>' : ""}
-
       <button class="primary-btn" type="submit">${signup ? "Criar conta" : "Entrar"} ↗</button>
     </form>
 
@@ -148,49 +140,11 @@ function authModal(mode = "login") {
       ${signup ? "Já tem conta? Entrar" : "Ainda não tem conta? Criar uma"}
     </span>
 
-    <span class="form-switch" id="resendLink" style="display:block">
-      Precisa de outro link de verificação?
-    </span>
-
     <div id="authFeedback"></div>
   `);
 
   $("#authSwitch").onclick = () => {
     authModal(signup ? "login" : "register");
-  };
-
-  $("#resendLink").onclick = () => {
-    showModal(`
-      <h2>Reenviar verificação</h2>
-      <p>Informe o e-mail usado no cadastro.</p>
-
-      <form id="resendForm">
-        <label>E-mail</label>
-        <input name="email" type="email" required>
-        <button class="primary-btn">Enviar link</button>
-      </form>
-
-      <div id="authFeedback"></div>
-    `);
-
-    $("#resendForm").onsubmit = async e => {
-      e.preventDefault();
-
-      try {
-        const d = await api("/api/auth/resend", {
-          method: "POST",
-          body: JSON.stringify({
-            email: new FormData(e.target).get("email")
-          })
-        });
-
-        $("#authFeedback").innerHTML =
-          `<div class="notice">${escapeHTML(d.message)}</div>`;
-
-      } catch (err) {
-        $("#authFeedback").textContent = err.message;
-      }
-    };
   };
 
   $("#authForm").onsubmit = async e => {
@@ -228,38 +182,6 @@ function authModal(mode = "login") {
         `<div class="notice">${escapeHTML(err.message)}</div>`;
     }
   };
-}
-
-async function verifyEmail(token) {
-  showModal(`
-    <h2>Confirmando seu e-mail...</h2>
-    <p>Um instante, estamos validando seu link.</p>
-  `);
-
-  try {
-    const d = await api(
-      `/api/auth/verify?token=${encodeURIComponent(token)}`
-    );
-
-    content.innerHTML = `
-      <h2>Conta desbloqueada! ✨</h2>
-      <p>${escapeHTML(d.message)}</p>
-      <button class="primary-btn" id="goLogin">Fazer login</button>
-    `;
-
-    $("#goLogin").onclick = () => authModal("login");
-
-    history.replaceState({}, "", "/");
-
-  } catch (e) {
-    content.innerHTML = `
-      <h2>Não foi dessa vez</h2>
-      <p>${escapeHTML(e.message)}</p>
-      <button class="primary-btn" id="retry">Voltar</button>
-    `;
-
-    $("#retry").onclick = closeModal;
-  }
 }
 
 function escapeHTML(s) {
@@ -419,7 +341,6 @@ const simulators = {
     <div class="notice">Dica: use palavras verdadeiras da vaga e não invente experiências. Nunca existe garantia de aprovação em ATS.</div>
   `)
 };
-
 function updateSalary() {
   const gross = Math.max(0, Number($("#salary")?.value) || 0);
   const rate = Number($("#inssRate")?.value || 0) / 100;
@@ -729,9 +650,7 @@ function renderGameQuestion(g) {
       };
     };
   });
-}
-
-// ========================================
+}// ========================================
 // GUIAS
 // ========================================
 
