@@ -1,6 +1,14 @@
 require("dotenv").config({ override: true });
 console.log("Modelo:", process.env.GEMINI_MODEL, "| tamanho da chave:", (process.env.GEMINI_API_KEY || "").length);
 
+<<<<<<< HEAD
+=======
+require("dotenv").config({ override: true });
+console.log("Modelo:", process.env.GEMINI_MODEL, "| tamanho da chave:", (process.env.GEMINI_API_KEY || "").length);
+
+
+
+>>>>>>> d93623f5bb1a2cfb2f6b791e2f3db6c1df03a8be
 const { GoogleGenAI } = require("@google/genai");
 const express = require("express");
 const helmet = require("helmet");
@@ -601,11 +609,37 @@ app.use(
 // CHATBOT FREDERICO (GEMINI)
 // --------------------------------------------------
 
+<<<<<<< HEAD
 const FREDERICO_SYSTEM_PROMPT = `
 Você é o Frederico, um gato professor simpático, mascote do projeto Desburocratiza
 ("Manual de Sobrevivência Adulta"). Seu público são jovens que acabaram de sair do
 ensino médio e ainda não aprenderam o básico da vida adulta.
 
+=======
+// =====================================================================
+// FREDERICO COM GEMINI — substitui o bloco "CHATBOT FREDERICO" do server.js
+// =====================================================================
+//
+// PASSO 1) No topo do server.js, junto dos outros require(...), adicione:
+//
+//     const { GoogleGenAI } = require("@google/genai");
+//
+// PASSO 2) Apague a rota antiga app.post("/api/chat", ...) (a que chama a
+//          OpenAI) e cole TUDO abaixo no mesmo lugar.
+//
+// Usa o que vocês já têm: requireAuth, cleanText, rateLimit, CSRF.
+// =====================================================================
+
+// --------------------------------------------------
+// CHATBOT FREDERICO (Gemini)
+// --------------------------------------------------
+
+const FREDERICO_SYSTEM_PROMPT = `
+Você é o Frederico, um gato professor simpático, mascote do projeto Desburocratiza
+("Manual de Sobrevivência Adulta"). Seu público são jovens que acabaram de sair do
+ensino médio e ainda não aprenderam o básico da vida adulta.
+
+>>>>>>> d93623f5bb1a2cfb2f6b791e2f3db6c1df03a8be
 O QUE VOCÊ ENSINA
 - Finanças pessoais: juros simples e compostos, orçamento mensal, reserva de
   emergência, cartão de crédito, parcelamento, financiamento, dívidas, conta
@@ -637,6 +671,10 @@ LIMITES
 `.trim();
 
 const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash";
+<<<<<<< HEAD
+=======
+// Opcional: modelo reserva caso o principal falhe (404, 429 ou 503).
+>>>>>>> d93623f5bb1a2cfb2f6b791e2f3db6c1df03a8be
 const GEMINI_FALLBACK_MODEL = process.env.GEMINI_FALLBACK_MODEL || "";
 
 const geminiClient = process.env.GEMINI_API_KEY
@@ -646,6 +684,10 @@ const geminiClient = process.env.GEMINI_API_KEY
     })
   : null;
 
+<<<<<<< HEAD
+=======
+// Free tier tem poucas requisições por minuto: proteja a cota de vocês.
+>>>>>>> d93623f5bb1a2cfb2f6b791e2f3db6c1df03a8be
 const chatLimiter = rateLimit({
   windowMs: 60 * 1000,
   limit: 8,
@@ -656,6 +698,12 @@ const chatLimiter = rateLimit({
   }
 });
 
+<<<<<<< HEAD
+=======
+// Aceita um histórico opcional vindo do front:
+//   [{ role: "user" | "model", text: "..." }, ...]
+// Sem histórico, o Frederico responde só à mensagem atual (como já funciona hoje).
+>>>>>>> d93623f5bb1a2cfb2f6b791e2f3db6c1df03a8be
 function sanitizeHistory(raw) {
   if (!Array.isArray(raw)) return [];
 
@@ -668,14 +716,22 @@ function sanitizeHistory(raw) {
           : item && item.role === "user"
             ? "user"
             : null;
+<<<<<<< HEAD
 
+=======
+>>>>>>> d93623f5bb1a2cfb2f6b791e2f3db6c1df03a8be
       const text = cleanText(item && item.text, 1800);
       return role && text ? { role, parts: [{ text }] } : null;
     })
     .filter(Boolean);
 
+<<<<<<< HEAD
   while (items.length && items[0].role !== "user") items.shift();
 
+=======
+  // O Gemini espera que a conversa comece com uma mensagem do usuário.
+  while (items.length && items[0].role !== "user") items.shift();
+>>>>>>> d93623f5bb1a2cfb2f6b791e2f3db6c1df03a8be
   return items;
 }
 
@@ -689,6 +745,7 @@ async function askFrederico(model, contents) {
       maxOutputTokens: 700
     }
   });
+<<<<<<< HEAD
 
   return (response.text || "").trim();
 }
@@ -696,6 +753,14 @@ async function askFrederico(model, contents) {
 app.post("/api/chat", requireAuth, chatLimiter, async (req, res) => {
   const message = cleanText(req.body.message, 1800);
 
+=======
+  return (response.text || "").trim();
+}
+
+app.post("/api/chat", requireAuth, chatLimiter, async (req, res) => {
+  const message = cleanText(req.body.message, 1800);
+
+>>>>>>> d93623f5bb1a2cfb2f6b791e2f3db6c1df03a8be
   if (!message) {
     return res.status(400).json({
       error: "Escreva uma dúvida para o Frederico."
@@ -715,7 +780,10 @@ app.post("/api/chat", requireAuth, chatLimiter, async (req, res) => {
   ];
 
   const modelsToTry = [GEMINI_MODEL];
+<<<<<<< HEAD
 
+=======
+>>>>>>> d93623f5bb1a2cfb2f6b791e2f3db6c1df03a8be
   if (GEMINI_FALLBACK_MODEL && GEMINI_FALLBACK_MODEL !== GEMINI_MODEL) {
     modelsToTry.push(GEMINI_FALLBACK_MODEL);
   }
@@ -726,6 +794,10 @@ app.post("/api/chat", requireAuth, chatLimiter, async (req, res) => {
     try {
       const reply = await askFrederico(model, contents);
 
+<<<<<<< HEAD
+=======
+      // Resposta vazia normalmente significa bloqueio de segurança.
+>>>>>>> d93623f5bb1a2cfb2f6b791e2f3db6c1df03a8be
       return res.json({
         reply:
           reply ||
@@ -733,7 +805,11 @@ app.post("/api/chat", requireAuth, chatLimiter, async (req, res) => {
       });
     } catch (err) {
       lastError = err;
+<<<<<<< HEAD
 
+=======
+      // Esse log é o que mais ajuda a descobrir o que está errado:
+>>>>>>> d93623f5bb1a2cfb2f6b791e2f3db6c1df03a8be
       console.error(
         `Chat (${model}): status=${err.status || "?"} ${err.message}`
       );
