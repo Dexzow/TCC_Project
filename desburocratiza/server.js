@@ -137,14 +137,16 @@ function cleanText(value, max = 500) {
 }
 
 function getAppUrl() {
-  const configuredUrl = process.env.APP_URL;
+  const configuredUrl =
+    process.env.APP_URL ||
+    (process.env.RAILWAY_PUBLIC_DOMAIN
+      ? `https://${process.env.RAILWAY_PUBLIC_DOMAIN}`
+      : null);
 
-  const baseUrl =
-    configuredUrl ||
-    `http://localhost:${PORT}`;
-
+  const baseUrl = configuredUrl || `http://localhost:${PORT}`;
   return baseUrl.replace(/\/+$/, "");
 }
+
 
 function requireAuth(req, res, next) {
   if (!req.session.userId) {
