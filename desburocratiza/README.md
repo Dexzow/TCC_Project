@@ -1,3 +1,4 @@
+# TCC_Project
 Desburocratiza — Manual de Sobrevivência Adulta
 Aplicação web em JavaScript (Node.js + Express + SQLite) com frontend responsivo, cadastro com confirmação de e-mail, login, progresso de atividades e chatbot Frederico via API OpenAI.
 Requisitos
