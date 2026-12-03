@@ -1,4 +1,5 @@
-require("dotenv").config({ override: true });
+require("dotenv").config();
+
 console.log("Modelo:", process.env.GEMINI_MODEL, "| tamanho da chave:", (process.env.GEMINI_API_KEY || "").length);
 
 const { GoogleGenAI } = require("@google/genai");
